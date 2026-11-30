@@ -3,6 +3,6 @@ return {
 	---@module 'roslyn.config'
 	---@type RoslynNvimConfig
 	opts = {
-		filewatching = "auto",
+		-- your configuration comes here; leave empty for default settings
 	},
 }

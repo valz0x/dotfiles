@@ -25,7 +25,8 @@ Set-PSReadLineOption -EditMode emacs
 # oh-my-posh init pwsh --config "$env:posh_themes_path\p10k_classic.omp.json" | invoke-expression
 
 # oh-my-posh --init --shell pwsh --config "$env:posh_themes_path\zash.omp.json" | Invoke-Expression
-oh-my-posh --init --shell pwsh --config "~/.config/oh-my-posh/amro.omp.json" | Invoke-Expression
+#oh-my-posh --init --shell pwsh --config "~/.config/oh-my-posh/amro.omp.json" | Invoke-Expression
+oh-my-posh --init --shell pwsh --config "~/.config/oh-my-posh/zash.omp.json" | Invoke-Expression
 
 $originalPrompt = $function:prompt
 function prompt {
@@ -801,6 +802,14 @@ function Set-TerminalTheme {
     }
 
     Write-Host "✨ Theme switched to '$Theme' across Alacritty & Herdr!" -ForegroundColor Green
+}
+function Initialize-MSVC {
+    cmd /c """C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\Tools\VsDevCmd.bat"" && set" |
+        ForEach-Object {
+            if ($_ -match '^([^=]+)=(.*)$') {
+                Set-Item -Path "Env:$($Matches[1])" -Value $Matches[2]
+            }
+        }
 }
 
 Set-Alias -Name theme -Value Set-TerminalTheme -Option AllScope
