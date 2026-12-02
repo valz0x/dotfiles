@@ -25,8 +25,7 @@ Set-PSReadLineOption -EditMode emacs
 # oh-my-posh init pwsh --config "$env:posh_themes_path\p10k_classic.omp.json" | invoke-expression
 
 # oh-my-posh --init --shell pwsh --config "$env:posh_themes_path\zash.omp.json" | Invoke-Expression
-#oh-my-posh --init --shell pwsh --config "~/.config/oh-my-posh/amro.omp.json" | Invoke-Expression
-oh-my-posh --init --shell pwsh --config "~/.config/oh-my-posh/zash.omp.json" | Invoke-Expression
+oh-my-posh --init --shell pwsh --config "~/.config/oh-my-posh/amro.omp.json" | Invoke-Expression
 
 $originalPrompt = $function:prompt
 function prompt {

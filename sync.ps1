@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Copies the latest live configuration files from your Windows system back into this dotfiles repository.
 #>
@@ -30,8 +30,7 @@ if (Test-Path $nvimSrc) {
     Copy-Item "$nvimSrc\help.md" "$dotfiles\nvim\help.md" -Force -ErrorAction SilentlyContinue
     Copy-Item "$nvimSrc\lazy-lock.json" "$dotfiles\nvim\lazy-lock.json" -Force -ErrorAction SilentlyContinue
     if (Test-Path "$nvimSrc\lua") {
-        if (-not (Test-Path "$dotfiles\nvim\lua")) { New-Item -ItemType Directory -Path "$dotfiles\nvim\lua" -Force | Out-Null }
-        Copy-Item "$nvimSrc\lua\*" "$dotfiles\nvim\lua\" -Recurse -Force
+        Copy-Item "$nvimSrc\lua" "$dotfiles\nvim\lua" -Recurse -Force
     }
     Write-Host "✓ Synced Neovim" -ForegroundColor Green
 }
@@ -53,8 +52,7 @@ if (Test-Path $wezSrc) {
     Copy-Item "$wezSrc\cog.toml" "$dotfiles\wezterm\cog.toml" -Force -ErrorAction SilentlyContinue
     foreach ($dir in @("config", "events", "mappings", "picker", "utils")) {
         if (Test-Path "$wezSrc\$dir") {
-            if (-not (Test-Path "$dotfiles\wezterm\$dir")) { New-Item -ItemType Directory -Path "$dotfiles\wezterm\$dir" -Force | Out-Null }
-            Copy-Item "$wezSrc\$dir\*" "$dotfiles\wezterm\$dir\" -Recurse -Force
+            Copy-Item "$wezSrc\$dir" "$dotfiles\wezterm\$dir" -Recurse -Force
         }
     }
     Write-Host "✓ Synced WezTerm" -ForegroundColor Green
