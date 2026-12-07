@@ -1,4 +1,4 @@
-#. "C:\Users\lumos\OneDrive\share\configs\Microsoft.PowerShell_profile.ps1"
+﻿#. "C:\Users\lumos\OneDrive\share\configs\Microsoft.PowerShell_profile.ps1"
 # . "\PowerShell\Utils.ps1"
 
 using namespace System.Management.Automation
@@ -24,8 +24,7 @@ Set-PSReadLineOption -EditMode emacs
 
 # oh-my-posh init pwsh --config "$env:posh_themes_path\p10k_classic.omp.json" | invoke-expression
 
-# oh-my-posh --init --shell pwsh --config "$env:posh_themes_path\zash.omp.json" | Invoke-Expression
-oh-my-posh --init --shell pwsh --config "~/.config/oh-my-posh/amro.omp.json" | Invoke-Expression
+oh-my-posh --init --shell pwsh --config "$env:posh_themes_path\zash.omp.json" | Invoke-Expression
 
 $originalPrompt = $function:prompt
 function prompt {
@@ -736,14 +735,78 @@ Set-PSReadLineKeyHandler -Key Ctrl+Shift+t `
     [Microsoft.PowerShell.PSConsoleReadLine]::Insert("dotnet test")
     [Microsoft.PowerShell.PSConsoleReadLine]::AcceptLine()
 }
+# Custom function: search directories and cd immediately
+function Invoke-FzfDirectoryChange {
+    # Uses 'fd' if installed (much faster), otherwise falls back to Get-ChildItem
+    if (Get-Command fd -ErrorAction SilentlyContinue) {
+        $dir = fd --type d --hidden --exclude .git | fzf
+    } else {
+        $dir = (Get-ChildItem -Directory -Recurse -Depth 5 -ErrorAction SilentlyContinue |
+                ForEach-Object { $_.FullName }) | fzf
+    }
+
+    if ($dir) {
+        Set-Location $dir
+        [Microsoft.PowerShell.PSConsoleReadLine]::ClearScreen()
+    }
+}
+
+# Bind to Alt + C (or replace with any key chord like 'Ctrl+Shift+F')
+#Set-PSReadLineKeyHandler -Chord 'Alt+c' -ScriptBlock {
+#    Invoke-FzfDirectoryChange
+#}
 Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+t' -PSReadlineChordReverseHistory 'Ctrl+r'
 Set-PsFzfOption -PSReadlineChordSetLocation 'Alt+c'
 Set-PSReadLineKeyHandler -Key Tab -ScriptBlock { Invoke-FzfTabCompletion }
 
 
-function vsenv{
-    cmd /k '"C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvarsall.bat" x64'
+function vsenv {
+    <#
+    .SYNOPSIS
+        Initializes the Visual Studio developer environment in the current PowerShell session.
+    #>
+    [CmdletBinding()]
+    param(
+        [ValidateSet('x64', 'x86', 'arm64', 'amd64')]
+        [string]$Arch = 'x64'
+    )
+
+    $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+    $vsPath = $null
+    if (Test-Path $vswhere) {
+        $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+    }
+    if (-not $vsPath) {
+        $vsPath = Get-ChildItem "${env:ProgramFiles}\Microsoft Visual Studio\*\*", "${env:ProgramFiles(x86)}\Microsoft Visual Studio\*\*" -Directory -ErrorAction SilentlyContinue |
+            Where-Object { Test-Path (Join-Path $_.FullName "Common7\Tools\VsDevCmd.bat") } |
+            Select-Object -First 1 -ExpandProperty FullName
+    }
+
+    if (-not $vsPath) {
+        Write-Error "Visual Studio installation with C++ tools not found."
+        return
+    }
+
+    $launchScript = Join-Path $vsPath "Common7\Tools\Launch-VsDevShell.ps1"
+    $vsDevCmd = Join-Path $vsPath "Common7\Tools\VsDevCmd.bat"
+
+    if (Test-Path $launchScript) {
+        & $launchScript -VsInstallationPath $vsPath -Arch $Arch -SkipAutomaticLocation -NoLogo
+    } elseif (Test-Path $vsDevCmd) {
+        $batArch = if ($Arch -eq 'x64') { 'amd64' } else { $Arch }
+        cmd.exe /c "`"$vsDevCmd`" -arch=$batArch -no_logo > nul && set" | ForEach-Object {
+            if ($_ -match '^([^=]+)=(.*)$') {
+                Set-Item -Path "Env:$($Matches[1])" -Value $Matches[2]
+            }
+        }
+    } else {
+        Write-Error "Could not find Launch-VsDevShell.ps1 or VsDevCmd.bat in $vsPath."
+        return
+    }
+
+    Write-Host "✓ Visual Studio dev environment initialized ($Arch)" -ForegroundColor Green
 }
+Set-Alias -Name vsdev -Value vsenv -Option AllScope
 function nvim12 {
     $env:NVIM_APPNAME="nvim"
 	& "C:\Program Files\Neovim\bin\nvim.exe" $args

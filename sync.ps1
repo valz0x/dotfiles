@@ -6,6 +6,21 @@ param()
 
 $dotfiles = $PSScriptRoot
 
+function Sync-Directory {
+    param(
+        [Parameter(Mandatory = $true)][string]$Source,
+        [Parameter(Mandatory = $true)][string]$Destination
+    )
+    if (-not (Test-Path $Source)) { return }
+    if (-not (Test-Path $Destination)) {
+        New-Item -ItemType Directory -Path $Destination -Force | Out-Null
+    }
+    & robocopy $Source $Destination /MIR /XD .git lazy /NFL /NDL /NJH /NJS /NC /NS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) {
+        throw "robocopy failed syncing $Source -> $Destination (exit code $LASTEXITCODE)"
+    }
+}
+
 Write-Host "⚡ Syncing live configurations into dotfiles repo..." -ForegroundColor Cyan
 
 # 1. Alacritty
@@ -25,13 +40,12 @@ if (Test-Path "$env:APPDATA\herdr\config.toml") {
 # 3. Neovim
 $nvimSrc = "$env:LOCALAPPDATA\nvim"
 if (Test-Path $nvimSrc) {
-    Copy-Item "$nvimSrc\init.lua" "$dotfiles\nvim\init.lua" -Force -ErrorAction SilentlyContinue
-    Copy-Item "$nvimSrc\.luarc.json" "$dotfiles\nvim\.luarc.json" -Force -ErrorAction SilentlyContinue
-    Copy-Item "$nvimSrc\help.md" "$dotfiles\nvim\help.md" -Force -ErrorAction SilentlyContinue
-    Copy-Item "$nvimSrc\lazy-lock.json" "$dotfiles\nvim\lazy-lock.json" -Force -ErrorAction SilentlyContinue
-    if (Test-Path "$nvimSrc\lua") {
-        Copy-Item "$nvimSrc\lua" "$dotfiles\nvim\lua" -Recurse -Force
+    foreach ($file in @("init.lua", ".luarc.json", "help.md", "lazy-lock.json", "nvim-pack-lock.json")) {
+        if (Test-Path "$nvimSrc\$file") {
+            Copy-Item "$nvimSrc\$file" "$dotfiles\nvim\$file" -Force
+        }
     }
+    Sync-Directory "$nvimSrc\lua" "$dotfiles\nvim\lua"
     Write-Host "✓ Synced Neovim" -ForegroundColor Green
 }
 
@@ -51,9 +65,7 @@ if (Test-Path $wezSrc) {
     Copy-Item "$wezSrc\.stylua.toml" "$dotfiles\wezterm\.stylua.toml" -Force -ErrorAction SilentlyContinue
     Copy-Item "$wezSrc\cog.toml" "$dotfiles\wezterm\cog.toml" -Force -ErrorAction SilentlyContinue
     foreach ($dir in @("config", "events", "mappings", "picker", "utils")) {
-        if (Test-Path "$wezSrc\$dir") {
-            Copy-Item "$wezSrc\$dir" "$dotfiles\wezterm\$dir" -Recurse -Force
-        }
+        Sync-Directory "$wezSrc\$dir" "$dotfiles\wezterm\$dir"
     }
     Write-Host "✓ Synced WezTerm" -ForegroundColor Green
 }

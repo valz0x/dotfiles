@@ -1,6 +1,6 @@
 local Config = {}
 
-Config.front_end = "WebGpu"
+Config.front_end = "Software"
 Config.webgpu_force_fallback_adapter = false
 
 ---switch to low power mode when battery is low

@@ -22,7 +22,7 @@ program = "C:\\Users\\lumos\\AppData\\Local\\Programs\\Herdr\\bin\\herdr.exe"
 size = 9.5
 
 [font.normal]
-family = "JetBrainsMono NF"
+family = "FiraCode Nerd Font"
 style = "Medium"
 
 [font.bold]
