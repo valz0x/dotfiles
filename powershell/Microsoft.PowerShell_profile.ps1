@@ -865,6 +865,14 @@ function Set-TerminalTheme {
 
     Write-Host "✨ Theme switched to '$Theme' across Alacritty & Herdr!" -ForegroundColor Green
 }
+function Initialize-MSVC {
+    cmd /c """C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\Tools\VsDevCmd.bat"" && set" |
+        ForEach-Object {
+            if ($_ -match '^([^=]+)=(.*)$') {
+                Set-Item -Path "Env:$($Matches[1])" -Value $Matches[2]
+            }
+        }
+}
 
 Set-Alias -Name theme -Value Set-TerminalTheme -Option AllScope
 

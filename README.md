@@ -59,20 +59,26 @@ dotfiles/
 Open PowerShell 7 in this folder:
 
 ```powershell
-# 1. Deploy all Windows configurations
-.\install.ps1
+# 1. Deploy live directory junctions (Recommended — single source of truth, no manual syncing!)
+.\install-links.ps1
+
+# Or deploy by copying files:
+# .\install.ps1
 
 # 2. (First-time only) Automatically install PowerShell modules & tools
 .\powershell\install-modules.ps1
-# (or run: .\install.ps1 -InstallModules)
+# (or run: .\install-links.ps1 -InstallModules)
 ```
 
-**Syncing your latest Windows tweaks back into git:**
+**Workflow on Windows:**
+Because `install-links.ps1` creates directory junctions (`Alacritty`, `Neovim`, `WezTerm`, `Oh-My-Posh`) and a profile loader (`PowerShell 7`), any tweaks you make inside your tools are **already in your git repository**! 
+
+To save your changes to GitHub, simply commit and push directly:
 ```powershell
-.\sync.ps1
 git commit -am "Update configs"
 git push
 ```
+*(If you ever use manual copying instead of junctions, `.\sync.ps1` is also available).*
 
 ---
 
